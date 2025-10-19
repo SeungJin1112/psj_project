@@ -3,6 +3,7 @@
 #include "../../../lib/tinyxml2/tinyxml2.h"
 #include "../../../lib/libharu/include/hpdf.h"
 
+#include <filesystem>
 #include <map>
 #include <set>
 #include <string>
@@ -37,7 +38,8 @@ namespace ooxml
             COMMENT,
             FOOTNOTE,
             ENDNOTE,
-            UNKNOWN
+            JUSTIFICATION,
+            UNKNOWN,
         } type;
         std::vector<unsigned char> data;
     } DOCX_ELEMENT, *PDOCX_ELEMENT;
@@ -76,11 +78,18 @@ namespace ooxml
         std::set<std::string> m_extractedFiles;
 
     private:
-        std::vector<DOCX_ELEMENT> ParseDocument();
+        std::vector<std::vector<DOCX_ELEMENT>> ParseDocument();
         void ParseDocumentInternal(
             tinyxml2::XMLElement* element,
-            std::vector<DOCX_ELEMENT>& elements,
+            std::vector<std::vector<DOCX_ELEMENT>>& docxElements,
             const std::string &parentName = "");
+
+        bool ParseSectionPropertiesElement(tinyxml2::XMLElement* element, DOCX_ELEMENT &e);
+        bool ParseDrawingElement(tinyxml2::XMLElement* element, DOCX_ELEMENT &e);
+
+        bool ConvertToPdfInternal(
+            const std::string &outputPath,
+            const std::vector<std::vector<DOCX_ELEMENT>> &docxElements);
 
     public:
         DocxConverter(const std::set<std::string> &extractedFiles);
